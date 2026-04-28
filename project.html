@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyMeet — Career Fair Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,500;12..96,700;12..96,800&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root{--cream:#f7f5f0;--cream-dark:#ede9e0;--ink:#1a1714;--ink-soft:#4a4540;--ink-muted:#8a8480;--accent:#e85d3a;--accent-warm:#f0a050;--accent-cool:#4a7fa5;--accent-green:#3a8a5a;--card-bg:#ffffff;--border:#e0dbd2;--shadow:0 2px 16px rgba(26,23,20,0.08);--shadow-lg:0 8px 40px rgba(26,23,20,0.14);--radius:16px;--radius-sm:10px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Instrument Sans',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh;overflow-x:hidden}
+
+/* LANDING */
+#landing{min-height:100vh;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.landing-bg{position:fixed;inset:0;z-index:0;background:linear-gradient(135deg,#0f0c08 0%,#1e1710 40%,#0d1a14 100%)}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:.5;animation:drift 12s ease-in-out infinite alternate}
+.orb-1{width:600px;height:600px;background:#e85d3a;top:-200px;left:-150px}
+.orb-2{width:500px;height:500px;background:#4a7fa5;top:30%;right:-100px;animation-delay:-4s}
+.orb-3{width:400px;height:400px;background:#f0a050;bottom:-100px;left:30%;animation-delay:-8s}
+.orb-4{width:300px;height:300px;background:#3a8a5a;top:60%;left:10%;animation-delay:-2s}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(40px,30px) scale(1.08)}}
+.grid-overlay{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:60px 60px;animation:gridMove 20s linear infinite}
+@keyframes gridMove{from{transform:translateY(0)}to{transform:translateY(60px)}}
+
+.landing-content{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 24px 40px;text-align:center}
+.landing-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(232,93,58,.15);border:1px solid rgba(232,93,58,.3);color:#f0a050;padding:8px 18px;border-radius:100px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-bottom:32px;animation:fadeUp .8s ease both}
+.dot{width:7px;height:7px;background:#e85d3a;border-radius:50%;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.4)}}
+.landing-title{font-family:'Bricolage Grotesque',sans-serif;font-size:clamp(52px,9vw,110px);font-weight:800;line-height:.92;color:#fff;margin-bottom:28px;animation:fadeUp .8s ease .1s both;letter-spacing:-.03em}
+.accent-word{background:linear-gradient(135deg,#e85d3a,#f0a050);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;display:inline-block}
+.landing-subtitle{font-size:clamp(17px,2.5vw,22px);color:rgba(255,255,255,.65);max-width:560px;line-height:1.65;margin-bottom:48px;animation:fadeUp .8s ease .2s both}
+.landing-actions{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;animation:fadeUp .8s ease .3s both;margin-bottom:64px}
+.btn-primary-landing{background:linear-gradient(135deg,#e85d3a,#f0a050);color:#fff;border:none;padding:18px 42px;border-radius:100px;font-size:17px;font-weight:700;cursor:pointer;font-family:'Instrument Sans',sans-serif;transition:transform .2s,box-shadow .2s;box-shadow:0 0 40px rgba(232,93,58,.4)}
+.btn-primary-landing:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 0 60px rgba(232,93,58,.5)}
+.btn-ghost-landing{background:rgba(255,255,255,.08);color:rgba(255,255,255,.85);border:1px solid rgba(255,255,255,.18);padding:18px 36px;border-radius:100px;font-size:17px;font-weight:500;cursor:pointer;font-family:'Instrument Sans',sans-serif;transition:all .2s;backdrop-filter:blur(10px)}
+.btn-ghost-landing:hover{background:rgba(255,255,255,.14);transform:translateY(-2px)}
+
+/* STATS */
+.landing-stats{display:flex;border:1px solid rgba(255,255,255,.1);border-radius:20px;overflow:hidden;backdrop-filter:blur(20px);background:rgba(255,255,255,.05);animation:fadeUp .8s ease .45s both;position:relative;z-index:2;margin:0 auto 64px;max-width:600px;width:90%}
+.stat-item{padding:24px 40px;text-align:center;border-right:1px solid rgba(255,255,255,.08);flex:1}
+.stat-item:last-child{border-right:none}
+.stat-num{font-family:'Bricolage Grotesque',sans-serif;font-size:32px;font-weight:800;color:#fff;display:block}
+.stat-label{font-size:12px;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.08em;margin-top:4px;display:block}
+
+/* CAROUSEL */
+.carousel-section{width:100%;max-width:1100px;margin:0 auto;padding:0 24px 80px;animation:fadeUp .8s ease .4s both;position:relative;z-index:2}
+.carousel-label{text-align:center;font-size:12px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:20px}
+.carousel-wrap{position:relative;overflow:hidden;border-radius:24px}
+.carousel-track{display:flex;transition:transform .5s cubic-bezier(.25,.46,.45,.94)}
+.carousel-slide{flex-shrink:0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(20px);border-radius:20px;padding:32px 28px;margin-right:16px;transition:all .3s;cursor:default}
+.carousel-slide:hover{background:rgba(255,255,255,.1);transform:translateY(-4px)}
+.cs-icon{font-size:36px;margin-bottom:16px;display:block}
+.cs-title{font-family:'Bricolage Grotesque',sans-serif;font-size:20px;font-weight:700;color:#fff;margin-bottom:10px}
+.cs-desc{font-size:14px;color:rgba(255,255,255,.6);line-height:1.6}
+.cs-tag{display:inline-block;margin-top:16px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:4px 12px;border-radius:100px;background:rgba(232,93,58,.2);color:#f0a050}
+.carousel-controls{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:24px}
+.cc-btn{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.cc-btn:hover{background:rgba(255,255,255,.2)}
+.cc-dots{display:flex;gap:8px}
+.cc-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.25);cursor:pointer;transition:all .2s}
+.cc-dot.active{background:#e85d3a;width:24px;border-radius:4px}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+
+/* APP SHELL */
+#app{display:none}
+.app-header{background:var(--card-bg);border-bottom:1px solid var(--border);padding:0 32px;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 1px 12px rgba(26,23,20,.06)}
+.app-logo{font-family:'Bricolage Grotesque',sans-serif;font-size:24px;font-weight:800}
+.app-logo span{color:var(--accent)}
+.header-nav{display:flex;gap:8px;flex-wrap:wrap}
+.nav-btn{background:none;border:none;padding:8px 16px;border-radius:8px;font-size:14px;font-weight:500;color:var(--ink-soft);cursor:pointer;font-family:'Instrument Sans',sans-serif;transition:all .15s}
+.nav-btn:hover,.nav-btn.active{background:var(--cream);color:var(--ink)}
+.nav-btn.active{font-weight:600}
+.main-content{max-width:1100px;margin:0 auto;padding:40px 24px 80px}
+.section{display:none}
+.section.active{display:block}
+
+/* DASHBOARD */
+.dash-hero{background:linear-gradient(135deg,var(--ink),#2d251e);border-radius:24px;padding:48px;margin-bottom:32px;position:relative;overflow:hidden;color:#fff}
+.dash-hero::before{content:'';position:absolute;width:500px;height:500px;background:radial-gradient(circle,rgba(232,93,58,.25),transparent 70%);top:-150px;right:-100px;border-radius:50%}
+.dash-hero-inner{position:relative;z-index:1}
+.dash-hero h2{font-family:'Bricolage Grotesque',sans-serif;font-size:36px;font-weight:800;margin-bottom:10px}
+.dash-hero p{color:rgba(255,255,255,.65);font-size:16px}
+.dash-hero-time{color:rgba(255,255,255,.4);font-size:13px;margin-top:20px}
+.dash-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.dash-card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:28px;cursor:pointer;transition:all .2s;display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden}
+.dash-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--card-accent,var(--accent));transform:scaleX(0);transition:transform .2s;transform-origin:left}
+.dash-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg);border-color:transparent}
+.dash-card:hover::after{transform:scaleX(1)}
+.dash-card .card-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;background:var(--icon-bg,#fff5f3)}
+.dash-card h3{font-family:'Bricolage Grotesque',sans-serif;font-size:20px;font-weight:700}
+.dash-card p{font-size:14px;color:var(--ink-muted);line-height:1.5}
+
+/* SECTION HEADER */
+.section-header{display:flex;align-items:center;gap:16px;margin-bottom:28px}
+.section-header h2{font-family:'Bricolage Grotesque',sans-serif;font-size:28px;font-weight:800}
+.back-btn{background:var(--cream-dark);border:none;width:40px;height:40px;border-radius:50%;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0}
+.back-btn:hover{background:var(--border);transform:translateX(-2px)}
+
+/* WIZARD */
+.wizard-steps{display:flex;align-items:center;margin-bottom:32px;background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:20px 24px;overflow-x:auto}
+.wizard-step{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.wizard-step:not(:last-child)::after{content:'';flex:1;height:2px;background:var(--border);margin:0 8px;transition:background .3s}
+.wizard-step.done:not(:last-child)::after{background:var(--accent-green)}
+.step-num{width:32px;height:32px;border-radius:50%;background:var(--cream-dark);color:var(--ink-muted);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s}
+.wizard-step.active .step-num{background:var(--accent);color:#fff}
+.wizard-step.done .step-num{background:var(--accent-green);color:#fff}
+.step-label{font-size:13px;font-weight:500;color:var(--ink-muted);white-space:nowrap}
+.wizard-step.active .step-label{color:var(--ink);font-weight:600}
+.wizard-step.done .step-label{color:var(--accent-green)}
+.wizard-panel{display:none}
+.wizard-panel.active{display:block}
+
+/* FORMS */
+.form-card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:32px;margin-bottom:16px}
+.form-group{margin-bottom:22px}
+.form-label{display:block;font-size:13px;font-weight:600;color:var(--ink-soft);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em}
+.form-input,.form-textarea,.form-select{width:100%;padding:12px 16px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:15px;font-family:'Instrument Sans',sans-serif;color:var(--ink);background:var(--cream);transition:border-color .15s,box-shadow .15s;outline:none}
+.form-input:focus,.form-textarea:focus,.form-select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(232,93,58,.1);background:#fff}
+.form-textarea{resize:vertical;min-height:100px}
+
+/* LOCATION */
+.location-toggle{display:flex;border:1.5px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;margin-bottom:16px}
+.loc-tab{flex:1;padding:12px;background:var(--cream);border:none;font-size:14px;font-weight:500;color:var(--ink-muted);cursor:pointer;font-family:'Instrument Sans',sans-serif;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.loc-tab:not(:last-child){border-right:1.5px solid var(--border)}
+.loc-tab.active{background:var(--ink);color:#fff}
+.location-panel{display:none}
+.location-panel.active{display:block}
+
+/* ZOOM */
+.zoom-box{background:#f0f6ff;border:1.5px solid #c0d8ff;border-radius:var(--radius-sm);padding:24px}
+.zoom-header{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.zoom-icon-wrap{width:40px;height:40px;background:#2D8CFF;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff}
+.zoom-title{font-weight:700;font-size:17px;color:#1a3a6a}
+.zoom-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.zoom-gen-btn{background:#2D8CFF;color:#fff;border:none;padding:13px 20px;border-radius:var(--radius-sm);font-size:14px;font-weight:700;cursor:pointer;font-family:'Instrument Sans',sans-serif;transition:all .2s;width:100%;letter-spacing:.02em}
+.zoom-gen-btn:hover{background:#1a70e0;transform:translateY(-1px);box-shadow:0 4px 16px rgba(45,140,255,.35)}
+.zoom-result{background:#fff;border:1.5px solid #2D8CFF;border-radius:var(--radius-sm);padding:16px;margin-top:14px;display:none}
+.zoom-link-text{font-size:13px;color:#2D8CFF;word-break:break-all;font-weight:500;margin-bottom:12px;padding:10px;background:#f0f6ff;border-radius:8px;font-family:monospace}
+.zoom-btns{display:flex;gap:8px}
+.zbtn{padding:9px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Instrument Sans',sans-serif;border:none;transition:all .15s}
+.zbtn-copy{background:#2D8CFF;color:#fff}
+.zbtn-open{background:#f0f6ff;color:#2D8CFF;border:1px solid #c0d8ff}
+.zoom-note{font-size:12px;color:#5a7ab0;margin-top:12px;padding:10px;background:#e8f0ff;border-radius:8px;line-height:1.5}
+
+/* MAPS */
+.maps-box{border:1.5px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;background:#f8f8f4}
+.maps-search-row{padding:14px 16px;background:#fff;border-bottom:1px solid var(--border);position:relative;display:flex;align-items:center;gap:10px}
+.maps-search-icon{font-size:18px;flex-shrink:0}
+.maps-input{flex:1;border:1.5px solid var(--border);border-radius:8px;padding:10px 14px;font-size:14px;font-family:'Instrument Sans',sans-serif;outline:none;transition:all .15s}
+.maps-input:focus{border-color:#4285F4;box-shadow:0 0 0 2px rgba(66,133,244,.15)}
+.maps-dropdown{position:absolute;left:0;right:0;top:100%;background:#fff;border:1.5px solid var(--border);border-top:none;border-radius:0 0 12px 12px;max-height:220px;overflow-y:auto;z-index:50;display:none;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.maps-result{padding:11px 16px;cursor:pointer;display:flex;align-items:flex-start;gap:10px;border-bottom:1px solid var(--cream-dark);transition:background .1s;font-size:14px}
+.maps-result:last-child{border-bottom:none}
+.maps-result:hover{background:var(--cream)}
+.maps-result .pin{color:#EA4335;flex-shrink:0;margin-top:2px}
+.maps-result .r-name{font-weight:600;display:block}
+.maps-result .r-addr{font-size:12px;color:var(--ink-muted)}
+.map-iframe{width:100%;height:340px;border:none;display:block}
+.map-sel-bar{padding:12px 16px;background:#f0fff8;border-top:1px solid #b0e0c8;display:none;align-items:center;gap:12px}
+.map-sel-bar .sel-info{flex:1}
+.map-sel-bar .sel-name{font-weight:700;font-size:14px}
+.map-sel-bar .sel-addr{font-size:12px;color:var(--ink-muted);margin-top:2px}
+.map-view-btn{background:#4285F4;color:#fff;border:none;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Instrument Sans',sans-serif;text-decoration:none;white-space:nowrap;display:inline-block}
+
+/* RESOURCES / QR */
+.resource-list{display:flex;flex-direction:column;gap:10px}
+.resource-item{display:flex;gap:10px;align-items:center}
+.remove-btn{background:none;border:1.5px solid var(--border);color:var(--ink-muted);width:38px;height:38px;border-radius:8px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0}
+.remove-btn:hover{background:#fff0ee;border-color:#f0a0a0;color:#c0404a}
+.add-btn{background:none;border:1.5px dashed var(--border);color:var(--ink-muted);padding:10px;border-radius:var(--radius-sm);cursor:pointer;font-size:14px;font-family:'Instrument Sans',sans-serif;width:100%;margin-top:6px;transition:all .15s}
+.add-btn:hover{border-color:var(--accent);color:var(--accent);background:#fff5f3}
+.qr-input-row{display:flex;gap:10px;margin-bottom:16px}
+.qr-input-row .form-input{flex:1}
+#qr-preview{display:flex;gap:16px;flex-wrap:wrap}
+.qr-item{background:var(--cream);border:1px solid var(--border);border-radius:var(--radius-sm);padding:16px;text-align:center;font-size:12px;color:var(--ink-muted)}
+
+/* WIZARD NAV */
+.wizard-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px}
+.btn{padding:12px 28px;border-radius:100px;font-size:15px;font-weight:600;cursor:pointer;font-family:'Instrument Sans',sans-serif;transition:all .2s;border:none}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#d04a28;transform:translateY(-1px);box-shadow:0 4px 16px rgba(232,93,58,.35)}
+.btn-secondary{background:var(--cream-dark);color:var(--ink);border:1.5px solid var(--border)}
+.btn-secondary:hover{background:var(--border)}
+
+/* MY EVENTS */
+.events-grid{display:grid;gap:16px}
+.event-card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:24px;display:flex;align-items:center;gap:20px;transition:all .2s}
+.event-card:hover{box-shadow:var(--shadow-lg);border-color:transparent}
+.event-color-bar{width:6px;height:60px;border-radius:3px;flex-shrink:0}
+.event-info{flex:1;min-width:0}
+.event-info h3{font-family:'Bricolage Grotesque',sans-serif;font-size:18px;font-weight:700;margin-bottom:4px}
+.event-meta{display:flex;gap:16px;flex-wrap:wrap}
+.event-meta-item{font-size:13px;color:var(--ink-muted)}
+.event-actions{display:flex;gap:8px;flex-wrap:wrap}
+.event-action-btn{background:var(--cream);border:1px solid var(--border);color:var(--ink-soft);padding:7px 14px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;font-family:'Instrument Sans',sans-serif;transition:all .15s}
+.event-action-btn:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.event-action-btn.danger:hover{background:#c0404a;border-color:#c0404a;color:#fff}
+
+/* ANALYTICS */
+.analytics-layout{display:grid;grid-template-columns:300px 1fr;gap:24px;align-items:start}
+.builder-card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:24px}
+.builder-card h3{font-family:'Bricolage Grotesque',sans-serif;font-size:18px;font-weight:700;margin-bottom:6px}
+.builder-card .sub{font-size:13px;color:var(--ink-muted);margin-bottom:16px;line-height:1.5}
+.preset-row{margin-bottom:18px}
+.preset-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.preset-chip{background:var(--cream-dark);border:1px solid var(--border);color:var(--ink-soft);padding:5px 12px;border-radius:100px;font-size:12px;font-weight:500;cursor:pointer;font-family:'Instrument Sans',sans-serif;transition:all .15s}
+.preset-chip:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+.add-field-area{background:var(--cream);border-radius:var(--radius-sm);padding:14px;margin-bottom:14px}
+.add-field-row{display:flex;gap:8px;margin-bottom:8px}
+.add-field-row .form-input{flex:1;padding:9px 12px;font-size:13px}
+.type-sel{padding:9px 10px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:'Instrument Sans',sans-serif;background:#fff;outline:none;cursor:pointer;flex-shrink:0}
+.options-input{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:'Instrument Sans',sans-serif;background:#fff;outline:none;margin-bottom:8px;display:none}
+.add-field-btn{width:100%;background:var(--ink);color:#fff;border:none;padding:10px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Instrument Sans',sans-serif;transition:all .15s}
+.add-field-btn:hover{background:var(--accent)}
+.field-list{max-height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.field-item{display:flex;align-items:center;gap:8px;background:var(--cream);border:1px solid var(--border);border-radius:8px;padding:9px 12px}
+.fi-icon{font-size:15px;flex-shrink:0}
+.fi-name{flex:1;font-size:13px;font-weight:500}
+.fi-type{font-size:11px;color:var(--ink-muted);background:var(--cream-dark);padding:2px 7px;border-radius:100px;flex-shrink:0}
+.fi-del{background:none;border:none;cursor:pointer;color:var(--ink-muted);font-size:15px;padding:2px 5px;transition:color .15s;flex-shrink:0}
+.fi-del:hover{color:#c0404a}
+.no-fields{text-align:center;padding:24px;font-size:13px;color:var(--ink-muted)}
+
+.analytics-right{display:flex;flex-direction:column;gap:16px}
+.ev-sel-row{display:flex;align-items:center;gap:12px}
+.ev-sel-row label{font-size:14px;font-weight:600;color:var(--ink-soft);white-space:nowrap}
+.ev-sel-row select{flex:1;max-width:320px;padding:10px 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;font-family:'Instrument Sans',sans-serif;background:var(--cream);outline:none}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat-card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.stat-card .snum{font-family:'Bricolage Grotesque',sans-serif;font-size:32px;font-weight:800;color:var(--accent);display:block;margin-bottom:4px}
+.stat-card .slbl{font-size:12px;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.05em}
+.chart-card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:22px}
+.chart-card h3{font-family:'Bricolage Grotesque',sans-serif;font-size:15px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.chart-canvas-wrap{position:relative;height:220px}
+.text-field-card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.text-field-card h3{font-size:14px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.text-field-note{font-size:13px;color:var(--ink-muted);font-style:italic}
+.placeholder-analytics{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:60px;text-align:center;color:var(--ink-muted)}
+.placeholder-analytics .ph-icon{font-size:40px;margin-bottom:12px}
+.placeholder-analytics strong{display:block;font-size:16px;color:var(--ink);margin-bottom:6px}
+
+/* HELP */
+.help-layout{display:grid;grid-template-columns:1fr 2fr;gap:20px;align-items:start}
+.help-sidebar{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:24px}
+.help-sidebar h3{font-family:'Bricolage Grotesque',sans-serif;font-size:18px;font-weight:700;margin-bottom:16px}
+.quick-chips{display:flex;flex-direction:column;gap:8px}
+.chip{background:var(--cream);border:1px solid var(--border);color:var(--ink);padding:10px 14px;border-radius:10px;font-size:13px;cursor:pointer;text-align:left;font-family:'Instrument Sans',sans-serif;transition:all .15s}
+.chip:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+.chat-box{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);display:flex;flex-direction:column;height:480px}
+.chat-messages{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px}
+.chat-msg{max-width:80%;padding:12px 16px;border-radius:16px;font-size:14px;line-height:1.6}
+.chat-msg.bot{background:var(--cream);color:var(--ink);align-self:flex-start;border-bottom-left-radius:4px}
+.chat-msg.user{background:var(--ink);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.chat-input-row{display:flex;gap:10px;padding:16px;border-top:1px solid var(--border)}
+.chat-input-row .form-input{flex:1;margin:0}
+.chat-send-btn{background:var(--accent);border:none;color:#fff;padding:12px 18px;border-radius:var(--radius-sm);cursor:pointer;font-size:16px;transition:all .15s}
+.chat-send-btn:hover{background:#d04a28}
+
+/* MODALS */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(4px);z-index:1000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.modal-overlay.show{opacity:1;pointer-events:all}
+.modal{background:var(--card-bg);border-radius:var(--radius);padding:32px;width:90%;max-width:440px;box-shadow:var(--shadow-lg);transform:scale(.95);transition:transform .2s}
+.modal-overlay.show .modal{transform:scale(1)}
+.modal h3{font-family:'Bricolage Grotesque',sans-serif;font-size:22px;font-weight:800;margin-bottom:12px}
+.modal p{font-size:15px;color:var(--ink-soft);margin-bottom:24px}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end}
+
+/* TOAST */
+.toast-container{position:fixed;bottom:24px;right:24px;z-index:2000;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--ink);color:#fff;padding:14px 20px;border-radius:12px;font-size:14px;font-weight:500;box-shadow:var(--shadow-lg);animation:toastIn .3s ease;display:flex;align-items:center;gap:10px;min-width:240px}
+.toast.success{background:var(--accent-green)}
+.toast.error{background:#c0404a}
+@keyframes toastIn{from{opacity:0;transform:translateY(20px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+.empty-state{text-align:center;padding:80px 40px;color:var(--ink-muted);background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius)}
+.empty-state .empty-icon{font-size:48px;margin-bottom:16px}
+.empty-state h3{font-family:'Bricolage Grotesque',sans-serif;font-size:22px;font-weight:700;color:var(--ink);margin-bottom:8px}
+
+@media(max-width:900px){.analytics-layout{grid-template-columns:1fr}.stats-row{grid-template-columns:1fr 1fr}}
+@media(max-width:768px){.dash-grid{grid-template-columns:1fr}.help-layout{grid-template-columns:1fr}.event-card{flex-direction:column;align-items:flex-start}.carousel-slide{min-width:calc(90% - 10px)}.landing-stats{flex-direction:column}.stat-item{border-right:none;border-bottom:1px solid rgba(255,255,255,.08)}.stat-item:last-child{border-bottom:none}.zoom-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- ═══ LANDING ═══ -->
+<div id="landing">
+  <div class="landing-bg">
+    <div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div><div class="orb orb-4"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <div class="landing-content">
+    <div class="landing-badge"><span class="dot"></span>Career Fair Intelligence Platform</div>
+    <h1 class="landing-title">Run smarter<br><span class="accent-word">career fairs</span><br>effortlessly</h1>
+    <p class="landing-subtitle">Create events, generate QR codes, share resources, and get real-time analytics — all in one beautifully simple platform.</p>
+    <div class="landing-actions">
+      <button class="btn-primary-landing" onclick="enterApp()">Launch MyMeet →</button>
+      <button class="btn-ghost-landing" onclick="document.getElementById('car-section').scrollIntoView({behavior:'smooth'})">See Features</button>
+    </div>
+    <div class="landing-stats">
+      <div class="stat-item"><span class="stat-num" id="cnt-events">0</span><span class="stat-label">Events Created</span></div>
+      <div class="stat-item"><span class="stat-num" id="cnt-attend">0</span><span class="stat-label">Avg Attendees</span></div>
+      <div class="stat-item"><span class="stat-num" id="cnt-qr">0</span><span class="stat-label">QR Codes Gen.</span></div>
+    </div>
+  </div>
+
+  <!-- CAROUSEL -->
+  <div class="carousel-section" id="car-section">
+    <div class="carousel-label">Platform Features</div>
+    <div class="carousel-wrap">
+      <div class="carousel-track" id="car-track">
+        <div class="carousel-slide"><span class="cs-icon">📅</span><div class="cs-title">Smart Event Creation</div><div class="cs-desc">Our guided 4-step wizard covers every detail — title, date, location type, resources, QR codes, and slides. Done in under 3 minutes.</div><span class="cs-tag">Wizard</span></div>
+        <div class="carousel-slide"><span class="cs-icon">🎥</span><div class="cs-title">Zoom Link Generator</div><div class="cs-desc">Enter your Zoom Meeting ID and passcode to instantly generate a shareable join link. One-click copy, one-click open — no manual link building.</div><span class="cs-tag">Virtual</span></div>
+        <div class="carousel-slide"><span class="cs-icon">📍</span><div class="cs-title">Live Google Maps</div><div class="cs-desc">Search any venue and see it pinned live on an embedded Google Map. Attendees get the exact location with a direct Maps link.</div><span class="cs-tag">In-Person</span></div>
+        <div class="carousel-slide"><span class="cs-icon">📲</span><div class="cs-title">QR Code Magic</div><div class="cs-desc">Generate up to 6 custom QR codes per event — each linked to a form, LinkedIn, survey, or any URL. Perfect for check-ins and booth interactions.</div><span class="cs-tag">Scanning</span></div>
+        <div class="carousel-slide"><span class="cs-icon">📊</span><div class="cs-title">Custom Analytics</div><div class="cs-desc">Build your own analytics fields — degree, company size, email, role, or anything. Charts update live based on the audience data you define.</div><span class="cs-tag">Intelligence</span></div>
+        <div class="carousel-slide"><span class="cs-icon">📤</span><div class="cs-title">Excel Export</div><div class="cs-desc">Export any event as a formatted .xlsx workbook with 4 sheets: Event Details, Resources, QR Codes, and full Analytics. Ready for stakeholders.</div><span class="cs-tag">Export</span></div>
+        <div class="carousel-slide"><span class="cs-icon">🔗</span><div class="cs-title">Resource Hub</div><div class="cs-desc">Attach up to 10 labelled resource links per event — company websites, signup forms, Notion pages, anything attendees need in one tap.</div><span class="cs-tag">Resources</span></div>
+        <div class="carousel-slide"><span class="cs-icon">🎞</span><div class="cs-title">Host-Locked Slides</div><div class="cs-desc">Upload your presentation and keep it secure. Attendees see a blurred preview and must request access — you control when content is shared.</div><span class="cs-tag">Security</span></div>
+      </div>
+    </div>
+    <div class="carousel-controls">
+      <button class="cc-btn" onclick="carouselPrev()">‹</button>
+      <div class="cc-dots" id="cc-dots"></div>
+      <button class="cc-btn" onclick="carouselNext()">›</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ APP ═══ -->
+<div id="app">
+  <header class="app-header">
+    <div class="app-logo">My<span>Meet</span></div>
+    <nav class="header-nav">
+      <button class="nav-btn active" onclick="showSection('dashboard')">Dashboard</button>
+      <button class="nav-btn" onclick="showSection('create')">+ Create</button>
+      <button class="nav-btn" onclick="showSection('events')">My Events</button>
+      <button class="nav-btn" onclick="showSection('analytics')">Analytics</button>
+      <button class="nav-btn" onclick="showSection('help')">Help</button>
+    </nav>
+  </header>
+
+  <main class="main-content">
+
+    <!-- DASHBOARD -->
+    <section id="sec-dashboard" class="section active">
+      <div class="dash-hero">
+        <div class="dash-hero-inner">
+          <h2>Welcome back 👋</h2>
+          <p>Everything you need to run world-class career fairs.</p>
+          <div class="dash-hero-time" id="dash-time"></div>
+        </div>
+      </div>
+      <div class="dash-grid">
+        <div class="dash-card" onclick="showSection('create')" style="--card-accent:#e85d3a;--icon-bg:#fff5f3"><div class="card-icon">📅</div><h3>Create Event</h3><p>Set up a new career fair or meeting in minutes with our guided wizard.</p></div>
+        <div class="dash-card" onclick="showSection('events')" style="--card-accent:#4a7fa5;--icon-bg:#f0f6fc"><div class="card-icon">📋</div><h3>My Events</h3><p>View, manage, edit, and export all your created events from one place.</p></div>
+        <div class="dash-card" onclick="showSection('analytics')" style="--card-accent:#3a8a5a;--icon-bg:#f0faf4"><div class="card-icon">📊</div><h3>Analytics</h3><p>Customize your analytics fields and visualize audience data in real-time.</p></div>
+        <div class="dash-card" onclick="showSection('help')" style="--card-accent:#f0a050;--icon-bg:#fffbf0"><div class="card-icon">💬</div><h3>Help & Support</h3><p>Ask the MyMeet assistant anything about features and getting started.</p></div>
+      </div>
+    </section>
+
+    <!-- CREATE EVENT -->
+    <section id="sec-create" class="section">
+      <div class="section-header">
+        <button class="back-btn" onclick="showSection('dashboard')">←</button>
+        <h2>Create Event</h2>
+      </div>
+      <div class="wizard-steps">
+        <div class="wizard-step active" id="ws-1"><div class="step-num">1</div><div class="step-label">Details</div></div>
+        <div class="wizard-step" id="ws-2"><div class="step-num">2</div><div class="step-label">Resources</div></div>
+        <div class="wizard-step" id="ws-3"><div class="step-num">3</div><div class="step-label">QR Codes</div></div>
+        <div class="wizard-step" id="ws-4"><div class="step-num">4</div><div class="step-label">Slides</div></div>
+      </div>
+
+      <!-- Step 1 -->
+      <div class="wizard-panel active" id="wp-1">
+        <div class="form-card">
+          <div class="form-group"><label class="form-label">Event Title *</label><input class="form-input" id="ev-title" placeholder="e.g. ASU Spring Career Fair 2025" type="text"></div>
+          <div class="form-group"><label class="form-label">Date & Time *</label><input class="form-input" id="ev-date" type="datetime-local"></div>
+          <div class="form-group"><label class="form-label">Description</label><textarea class="form-textarea" id="ev-desc" placeholder="What's this event about? Who should attend?"></textarea></div>
+          <div class="form-group">
+            <label class="form-label">Location Type *</label>
+            <div class="location-toggle">
+              <button class="loc-tab active" id="tab-online" onclick="setLocType('online')">🎥 Online (Zoom)</button>
+              <button class="loc-tab" id="tab-inperson" onclick="setLocType('inperson')">📍 In-Person</button>
+            </div>
+
+            <!-- ZOOM -->
+            <div class="location-panel active" id="loc-online">
+              <div class="zoom-box">
+                <div class="zoom-header">
+                  <div class="zoom-icon-wrap">🎥</div>
+                  <div class="zoom-title">Zoom Meeting Setup</div>
+                </div>
+                <div class="zoom-row">
+                  <div><label class="form-label">Meeting ID *</label><input class="form-input" id="zoom-id" placeholder="123 456 7890" type="text"></div>
+                  <div><label class="form-label">Passcode (optional)</label><input class="form-input" id="zoom-pass" placeholder="abc123" type="text"></div>
+                </div>
+                <button class="zoom-gen-btn" onclick="generateZoomLink()">🔗 Generate Zoom Link</button>
+                <div class="zoom-result" id="zoom-result">
+                  <div class="zoom-link-text" id="zoom-link-display"></div>
+                  <div class="zoom-btns">
+                    <button class="zbtn zbtn-copy" onclick="copyZoomLink()">📋 Copy</button>
+                    <button class="zbtn zbtn-open" onclick="openZoomLink()">↗ Open in Zoom</button>
+                  </div>
+                  <div class="zoom-note">✅ Share this link with your attendees via email, calendar invite, or WhatsApp. They'll join directly — no account required.</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- MAPS -->
+            <div class="location-panel" id="loc-inperson">
+              <div class="maps-box">
+                <div class="maps-search-row">
+                  <span class="maps-search-icon">🔍</span>
+                  <input class="maps-input" id="maps-input" placeholder="Search venue, address or landmark..." type="text" autocomplete="off" oninput="searchMaps(this.value)">
+                  <div class="maps-dropdown" id="maps-dropdown"></div>
+                </div>
+                <iframe id="map-iframe" class="map-iframe" loading="lazy" allowfullscreen src="https://maps.google.com/maps?q=Marina+Bay+Singapore&output=embed&z=12"></iframe>
+                <div class="map-sel-bar" id="map-sel-bar">
+                  <div class="sel-info">
+                    <div class="sel-name" id="sel-name"></div>
+                    <div class="sel-addr" id="sel-addr"></div>
+                  </div>
+                  <a class="map-view-btn" id="map-view-link" href="#" target="_blank">View on Maps ↗</a>
+                </div>
+              </div>
+              <input type="hidden" id="maps-place-name"><input type="hidden" id="maps-place-addr"><input type="hidden" id="maps-lat"><input type="hidden" id="maps-lng">
+            </div>
+          </div>
+        </div>
+        <div class="wizard-nav"><div></div><button class="btn btn-primary" onclick="wizardNext(1)">Next →</button></div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="wizard-panel" id="wp-2">
+        <div class="form-card">
+          <h3 style="font-family:'Bricolage Grotesque',sans-serif;font-size:20px;font-weight:700;margin-bottom:20px">Resource Links</h3>
+          <div class="resource-list" id="resource-list"></div>
+          <button class="add-btn" onclick="addResource()">+ Add Resource Link</button>
+        </div>
+        <div class="wizard-nav"><button class="btn btn-secondary" onclick="wizardPrev(2)">← Back</button><button class="btn btn-primary" onclick="wizardNext(2)">Next →</button></div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="wizard-panel" id="wp-3">
+        <div class="form-card">
+          <h3 style="font-family:'Bricolage Grotesque',sans-serif;font-size:20px;font-weight:700;margin-bottom:8px">QR Code Generator</h3>
+          <p style="font-size:14px;color:var(--ink-muted);margin-bottom:20px">Add URLs to generate QR codes attendees can scan on the day.</p>
+          <div class="qr-input-row">
+            <input class="form-input" id="qr-url" placeholder="https://yourlink.com" type="url">
+            <input class="form-input" id="qr-label" placeholder="Label" type="text" style="max-width:180px">
+            <button class="btn btn-primary" onclick="addQR()">Generate</button>
+          </div>
+          <div id="qr-preview"></div>
+        </div>
+        <div class="wizard-nav"><button class="btn btn-secondary" onclick="wizardPrev(3)">← Back</button><button class="btn btn-primary" onclick="wizardNext(3)">Next →</button></div>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="wizard-panel" id="wp-4">
+        <div class="form-card">
+          <h3 style="font-family:'Bricolage Grotesque',sans-serif;font-size:20px;font-weight:700;margin-bottom:8px">Upload Slides</h3>
+          <p style="font-size:14px;color:var(--ink-muted);margin-bottom:20px">Host-locked. Attendees see a blurred preview only.</p>
+          <div style="border:2px dashed var(--border);border-radius:var(--radius-sm);padding:40px;text-align:center;cursor:pointer" onclick="document.getElementById('slide-file').click()" ondragover="event.preventDefault()" ondrop="handleDrop(event)">
+            <div style="font-size:36px;margin-bottom:12px">📄</div>
+            <div style="font-weight:600;margin-bottom:6px">Drop slides here or click to browse</div>
+            <div style="font-size:13px;color:var(--ink-muted)">PDF, PPT, PPTX accepted</div>
+            <input type="file" id="slide-file" style="display:none" accept=".pdf,.ppt,.pptx" onchange="handleFileSelect(event)">
+          </div>
+          <div id="slide-name" style="margin-top:12px;font-size:14px;color:var(--accent-green);font-weight:600;display:none"></div>
+          <div style="background:var(--cream);border-radius:8px;padding:14px;margin-top:16px;font-size:13px;color:var(--ink-muted);display:flex;align-items:center;gap:10px">🔒 <span>Slides are <strong>host-locked</strong> — attendees see a blurred preview with a request-access prompt.</span></div>
+        </div>
+        <div class="wizard-nav"><button class="btn btn-secondary" onclick="wizardPrev(4)">← Back</button><button class="btn btn-primary" onclick="finalizeEvent()" style="background:var(--accent-green)">✓ Create Event</button></div>
+      </div>
+    </section>
+
+    <!-- MY EVENTS -->
+    <section id="sec-events" class="section">
+      <div class="section-header">
+        <button class="back-btn" onclick="showSection('dashboard')">←</button>
+        <h2>My Events</h2>
+        <button class="btn btn-primary" style="margin-left:auto" onclick="showSection('create')">+ New Event</button>
+      </div>
+      <div id="events-list"></div>
+    </section>
+
+    <!-- ANALYTICS -->
+    <section id="sec-analytics" class="section">
+      <div class="section-header">
+        <button class="back-btn" onclick="showSection('dashboard')">←</button>
+        <h2>Analytics</h2>
+      </div>
+      <div class="analytics-layout">
+        <!-- Builder -->
+        <div class="builder-card">
+          <h3>📐 Analytics Builder</h3>
+          <p class="sub">Define what data you collect. Charts update live based on your fields.</p>
+          <div class="preset-row">
+            <div class="form-label">Quick Presets</div>
+            <div class="preset-chips">
+              <button class="preset-chip" onclick="applyPreset('university')">🎓 University</button>
+              <button class="preset-chip" onclick="applyPreset('corporate')">🏢 Corporate</button>
+              <button class="preset-chip" onclick="applyPreset('startup')">🚀 Startup</button>
+              <button class="preset-chip" onclick="applyPreset('networking')">🤝 Networking</button>
+            </div>
+          </div>
+          <div class="add-field-area">
+            <div class="form-label" style="margin-bottom:8px">Add Custom Field</div>
+            <div class="add-field-row">
+              <input class="form-input" id="nf-name" placeholder="Field name" type="text" onkeydown="if(event.key==='Enter')addField()">
+              <select class="type-sel" id="nf-type" onchange="toggleOptionsInput()">
+                <option value="text">Text</option>
+                <option value="select">Dropdown</option>
+                <option value="number">Number</option>
+                <option value="email">Email</option>
+                <option value="phone">Phone</option>
+              </select>
+            </div>
+            <input class="options-input" id="nf-options" placeholder="Options comma-separated (e.g. Bachelor's, Master's, PhD)" type="text">
+            <button class="add-field-btn" onclick="addField()">+ Add Field</button>
+          </div>
+          <div class="form-label" style="margin-bottom:8px">Your Fields (<span id="field-count">0</span>)</div>
+          <div class="field-list" id="field-list"><div class="no-fields">No fields yet — add above or pick a preset</div></div>
+        </div>
+
+        <!-- Right: Charts -->
+        <div class="analytics-right" id="analytics-right">
+          <div class="ev-sel-row">
+            <label>Event:</label>
+            <select id="ev-sel" onchange="renderCharts()">
+              <option value="">— All / Demo data —</option>
+            </select>
+          </div>
+          <div class="placeholder-analytics" id="analytics-placeholder">
+            <div class="ph-icon">📊</div>
+            <strong>Add analytics fields to see charts</strong>
+            <p style="font-size:13px;margin-top:6px">Use presets or custom fields to define your audience data</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HELP -->
+    <section id="sec-help" class="section">
+      <div class="section-header">
+        <button class="back-btn" onclick="showSection('dashboard')">←</button>
+        <h2>Help & Support</h2>
+      </div>
+      <div class="help-layout">
+        <div class="help-sidebar">
+          <h3>Quick Questions</h3>
+          <div class="quick-chips">
+            <button class="chip" onclick="sendChip(this)">How do I create an event?</button>
+            <button class="chip" onclick="sendChip(this)">How do Zoom links work?</button>
+            <button class="chip" onclick="sendChip(this)">How does the map work?</button>
+            <button class="chip" onclick="sendChip(this)">How do I export to Excel?</button>
+            <button class="chip" onclick="sendChip(this)">How do custom analytics work?</button>
+            <button class="chip" onclick="sendChip(this)">What are the presets?</button>
+            <button class="chip" onclick="sendChip(this)">Who can view my slides?</button>
+            <button class="chip" onclick="sendChip(this)">What is MyMeet?</button>
+          </div>
+        </div>
+        <div class="chat-box">
+          <div class="chat-messages" id="chat-messages">
+            <div class="chat-msg bot">👋 Hi! I'm the MyMeet Assistant. Ask me anything or tap a quick question!</div>
+          </div>
+          <div class="chat-input-row">
+            <input class="form-input" id="chat-input" placeholder="Ask a question..." type="text" onkeydown="if(event.key==='Enter')sendChat()">
+            <button class="chat-send-btn" onclick="sendChat()">→</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Modals -->
+<div class="modal-overlay" id="modal-del">
+  <div class="modal"><h3 id="del-title"></h3><p id="del-body"></p>
+    <div class="modal-actions"><button class="btn btn-secondary" onclick="closeModal('modal-del')">Cancel</button><button class="btn btn-primary" id="del-confirm" style="background:#c0404a">Delete</button></div>
+  </div>
+</div>
+<div class="modal-overlay" id="modal-rename">
+  <div class="modal"><h3>Rename Event</h3>
+    <div class="form-group" style="margin-bottom:24px"><input class="form-input" id="rename-input" type="text"></div>
+    <div class="modal-actions"><button class="btn btn-secondary" onclick="closeModal('modal-rename')">Cancel</button><button class="btn btn-primary" onclick="confirmRename()">Rename</button></div>
+  </div>
+</div>
+<div class="toast-container" id="toasts"></div>
+
+<script>
+/* ═══ STATE ═══ */
+let events = JSON.parse(localStorage.getItem('mm_events')||'[]');
+let aFields = JSON.parse(localStorage.getItem('mm_fields')||'[]');
+let qrCodes=[], locType='online', zoomLink='', renameIdx=null, deleteIdx=null;
+let chartInstances={};
+
+/* ═══ CAROUSEL ═══ */
+let carPos=0, carTimer;
+function slidesVisible(){return window.innerWidth<768?1:3}
+function initCarousel(){
+  const track=document.getElementById('car-track');
+  const slides=track.querySelectorAll('.carousel-slide');
+  const sv=slidesVisible(), total=slides.length, pages=Math.ceil(total/sv);
+  slides.forEach(s=>{s.style.minWidth=`calc(${100/sv}% - 12px)`});
+  const dots=document.getElementById('cc-dots');
+  dots.innerHTML='';
+  for(let i=0;i<pages;i++){const d=document.createElement('div');d.className='cc-dot'+(i===0?' active':'');d.onclick=()=>goCarousel(i);dots.appendChild(d)}
+  goCarousel(0);
+  clearInterval(carTimer);
+  carTimer=setInterval(()=>carouselNext(),4500);
+}
+function goCarousel(page){
+  const track=document.getElementById('car-track');
+  const sv=slidesVisible(), pages=Math.ceil(track.querySelectorAll('.carousel-slide').length/sv);
+  carPos=Math.max(0,Math.min(page,pages-1));
+  const w=track.parentElement.offsetWidth/sv+6;
+  track.style.transform=`translateX(-${carPos*w*sv}px)`;
+  document.querySelectorAll('.cc-dot').forEach((d,i)=>d.classList.toggle('active',i===carPos));
+}
+function carouselNext(){const sv=slidesVisible();const pages=Math.ceil(document.querySelectorAll('.carousel-slide').length/sv);goCarousel((carPos+1)%pages)}
+function carouselPrev(){const sv=slidesVisible();const pages=Math.ceil(document.querySelectorAll('.carousel-slide').length/sv);goCarousel((carPos-1+pages)%pages)}
+document.getElementById('car-track').parentElement.addEventListener('mouseenter',()=>clearInterval(carTimer));
+document.getElementById('car-track').parentElement.addEventListener('mouseleave',()=>{carTimer=setInterval(carouselNext,4500)});
+
+/* ═══ LANDING ═══ */
+function animCount(el,target){let n=0;const s=Math.ceil(target/40);const iv=setInterval(()=>{n=Math.min(n+s,target);el.textContent=n;if(n>=target)clearInterval(iv)},30)}
+window.addEventListener('load',()=>{
+  initCarousel();
+  animCount(document.getElementById('cnt-events'),events.length||3);
+  animCount(document.getElementById('cnt-attend'),284);
+  animCount(document.getElementById('cnt-qr'),events.reduce((a,e)=>a+(e.qrCodes||[]).length,0)||12);
+  setInterval(updateTime,1000); updateTime();
+});
+window.addEventListener('resize',initCarousel);
+
+function enterApp(){document.getElementById('landing').style.display='none';document.getElementById('app').style.display='block';renderEvents();updateEvSel()}
+
+/* ═══ NAV ═══ */
+function showSection(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  const nm={dashboard:0,create:1,events:2,analytics:3,help:4};
+  const btns=document.querySelectorAll('.nav-btn');
+  if(nm[id]!==undefined)btns[nm[id]].classList.add('active');
+  if(id==='create')resetWizard();
+  if(id==='events')renderEvents();
+  if(id==='analytics'){updateEvSel();renderFieldList();renderCharts()}
+  window.scrollTo(0,0);
+}
+function updateTime(){const el=document.getElementById('dash-time');if(!el)return;const n=new Date();el.textContent=n.toLocaleDateString('en-SG',{weekday:'long',year:'numeric',month:'long',day:'numeric'})+' · '+n.toLocaleTimeString('en-SG',{hour:'2-digit',minute:'2-digit'})}
+
+/* ═══ WIZARD ═══ */
+function resetWizard(){
+  qrCodes=[];locType='online';zoomLink='';
+  ['ev-title','ev-date','ev-desc','zoom-id','zoom-pass'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});
+  document.getElementById('zoom-result').style.display='none';
+  document.getElementById('maps-input').value='';
+  document.getElementById('maps-dropdown').style.display='none';
+  document.getElementById('map-sel-bar').style.display='none';
+  document.getElementById('maps-place-name').value='';
+  document.getElementById('maps-place-addr').value='';
+  document.getElementById('map-iframe').src='https://maps.google.com/maps?q=Marina+Bay+Singapore&output=embed&z=12';
+  document.getElementById('resource-list').innerHTML='';
+  document.getElementById('qr-preview').innerHTML='';
+  document.getElementById('slide-name').style.display='none';
+  setLocType('online'); addResource(); goToStep(1);
+}
+function goToStep(n){
+  for(let i=1;i<=4;i++){
+    document.getElementById('wp-'+i).classList.toggle('active',i===n);
+    const ws=document.getElementById('ws-'+i);
+    ws.classList.remove('active','done');
+    if(i<n)ws.classList.add('done');else if(i===n)ws.classList.add('active');
+  }
+}
+function wizardNext(step){
+  if(step===1){
+    if(!document.getElementById('ev-title').value.trim()){toast('Please enter an event title','error');return}
+    if(!document.getElementById('ev-date').value){toast('Please select a date','error');return}
+    if(locType==='online'&&!document.getElementById('zoom-id').value.trim()){toast('Please enter a Zoom Meeting ID','error');return}
+    if(locType==='inperson'&&!document.getElementById('maps-place-name').value){toast('Please select a location from the map','error');return}
+  }
+  goToStep(step+1);
+}
+function wizardPrev(step){goToStep(step-1)}
+
+/* ═══ LOCATION ═══ */
+function setLocType(type){
+  locType=type;
+  document.getElementById('tab-online').classList.toggle('active',type==='online');
+  document.getElementById('tab-inperson').classList.toggle('active',type==='inperson');
+  document.getElementById('loc-online').classList.toggle('active',type==='online');
+  document.getElementById('loc-inperson').classList.toggle('active',type==='inperson');
+}
+
+/* ═══ ZOOM ═══ */
+function generateZoomLink(){
+  const id=document.getElementById('zoom-id').value.trim().replace(/\s/g,'');
+  if(!id){toast('Enter a Meeting ID','error');return}
+  const pass=document.getElementById('zoom-pass').value.trim();
+  zoomLink=pass?`https://zoom.us/j/${id}?pwd=${pass}`:`https://zoom.us/j/${id}`;
+  document.getElementById('zoom-link-display').textContent=zoomLink;
+  document.getElementById('zoom-result').style.display='block';
+  toast('🔗 Zoom link generated!','success');
+}
+function copyZoomLink(){navigator.clipboard.writeText(zoomLink).then(()=>toast('Link copied!','success'))}
+function openZoomLink(){if(zoomLink)window.open(zoomLink,'_blank')}
+
+/* ═══ GOOGLE MAPS ═══ */
+const PLACES=[
+  {name:'Marina Bay Sands Expo & Convention Centre',address:'10 Bayfront Ave, Singapore 018956',lat:1.2834,lng:103.8607},
+  {name:'Suntec City Convention Centre',address:'1 Raffles Blvd, Singapore 039593',lat:1.2935,lng:103.8577},
+  {name:'Singapore Expo',address:'1 Expo Dr, Singapore 486150',lat:1.3346,lng:103.9614},
+  {name:'Raffles City Convention Centre',address:'80 Bras Basah Rd, Singapore 189560',lat:1.2946,lng:103.8532},
+  {name:'Hilton Singapore Orchard',address:'333 Orchard Rd, Singapore 238867',lat:1.3048,lng:103.8322},
+  {name:'JW Marriott Hotel Singapore',address:'30 Beach Rd, Singapore 189763',lat:1.2953,lng:103.8595},
+  {name:'National University of Singapore (NUS)',address:'21 Lower Kent Ridge Rd, Singapore 119077',lat:1.2966,lng:103.7764},
+  {name:'Nanyang Technological University (NTU)',address:'50 Nanyang Ave, Singapore 639798',lat:1.3483,lng:103.6831},
+  {name:'SMU Connexion',address:'40 Stamford Rd, Singapore 178908',lat:1.2976,lng:103.8494},
+  {name:'Razer HQ Singapore',address:'1 One-North Crescent, Singapore 138538',lat:1.2990,lng:103.7878},
+  {name:'ASU W.P. Carey School of Business',address:'300 E Lemon St, Tempe, AZ 85281, USA',lat:33.4185,lng:-111.9340},
+  {name:'One Raffles Place',address:'1 Raffles Place, Singapore 048616',lat:1.2844,lng:103.8516},
+  {name:'Gardens by the Bay Flower Dome',address:'18 Marina Gardens Dr, Singapore 018953',lat:1.2816,lng:103.8636},
+  {name:'Changi Airport Terminal 3',address:'65 Airport Blvd, Singapore 819663',lat:1.3586,lng:103.9883},
+  {name:'Capitol Singapore',address:'13 Stamford Rd, Singapore 178905',lat:1.2941,lng:103.8499},
+];
+let mapsTimer=null;
+function searchMaps(val){
+  clearTimeout(mapsTimer);
+  const dd=document.getElementById('maps-dropdown');
+  if(!val||val.length<2){dd.style.display='none';return}
+  mapsTimer=setTimeout(()=>{
+    const res=PLACES.filter(p=>p.name.toLowerCase().includes(val.toLowerCase())||p.address.toLowerCase().includes(val.toLowerCase()));
+    if(!res.length){dd.style.display='none';return}
+    dd.innerHTML=res.map(p=>`<div class="maps-result" onclick="selectPlace(${PLACES.indexOf(p)})"><span class="pin">📍</span><div><span class="r-name">${p.name}</span><span class="r-addr">${p.address}</span></div></div>`).join('');
+    dd.style.display='block';
+  },200);
+}
+function selectPlace(idx){
+  const p=PLACES[idx];
+  document.getElementById('maps-input').value=p.name;
+  document.getElementById('maps-dropdown').style.display='none';
+  document.getElementById('maps-place-name').value=p.name;
+  document.getElementById('maps-place-addr').value=p.address;
+  document.getElementById('maps-lat').value=p.lat;
+  document.getElementById('maps-lng').value=p.lng;
+  // Update live map embed using search query
+  const q=encodeURIComponent(`${p.name} ${p.address}`);
+  document.getElementById('map-iframe').src=`https://maps.google.com/maps?q=${q}&output=embed&z=16`;
+  document.getElementById('sel-name').textContent=p.name;
+  document.getElementById('sel-addr').textContent=p.address;
+  document.getElementById('map-sel-bar').style.display='flex';
+  document.getElementById('map-view-link').href=`https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`;
+  toast('📍 Location pinned on map!','success');
+}
+document.addEventListener('click',e=>{if(!e.target.closest('.maps-search-row')){const dd=document.getElementById('maps-dropdown');if(dd)dd.style.display='none'}});
+
+/* ═══ RESOURCES / QR ═══ */
+function addResource(){
+  const list=document.getElementById('resource-list');
+  if(list.children.length>=10){toast('Max 10 resources','error');return}
+  const row=document.createElement('div');row.className='resource-item';
+  row.innerHTML=`<input class="form-input" placeholder="Label" type="text" style="max-width:200px"><input class="form-input" placeholder="https://..." type="url"><button class="remove-btn" onclick="this.parentElement.remove()">×</button>`;
+  list.appendChild(row);
+}
+function addQR(){
+  const url=document.getElementById('qr-url').value.trim(),label=document.getElementById('qr-label').value.trim()||url;
+  if(!url){toast('Enter a URL','error');return}
+  if(qrCodes.length>=6){toast('Max 6 QR codes','error');return}
+  const preview=document.getElementById('qr-preview');
+  const wrap=document.createElement('div');wrap.className='qr-item';
+  const qrDiv=document.createElement('div');qrDiv.id='qr-'+Date.now();
+  wrap.innerHTML=`<div style="font-size:12px;font-weight:600;margin-bottom:10px">${label}</div>`;
+  wrap.appendChild(qrDiv);preview.appendChild(wrap);
+  try{new QRCode(qrDiv,{text:url,width:120,height:120})}catch(e){}
+  qrCodes.push({url,label});
+  document.getElementById('qr-url').value='';document.getElementById('qr-label').value='';
+  toast('QR generated!','success');
+}
+function handleFileSelect(e){const f=e.target.files[0];if(!f)return;const n=document.getElementById('slide-name');n.textContent='✓ '+f.name;n.style.display='block';toast('Slides uploaded','success')}
+function handleDrop(e){e.preventDefault();const f=e.dataTransfer.files[0];if(f)handleFileSelect({target:{files:[f]}})}
+
+/* ═══ FINALIZE ═══ */
+function finalizeEvent(){
+  const title=document.getElementById('ev-title').value.trim(),date=document.getElementById('ev-date').value,desc=document.getElementById('ev-desc').value.trim();
+  const resources=[];
+  document.querySelectorAll('#resource-list .resource-item').forEach(row=>{const ins=row.querySelectorAll('input');if(ins[1].value.trim())resources.push({label:ins[0].value.trim()||ins[1].value.trim(),url:ins[1].value.trim()})});
+  let location={};
+  if(locType==='online'){const zid=document.getElementById('zoom-id').value.trim(),zp=document.getElementById('zoom-pass').value.trim();location={type:'online',zoomId:zid,zoomPass:zp,zoomLink}}
+  else{location={type:'inperson',name:document.getElementById('maps-place-name').value,address:document.getElementById('maps-place-addr').value,lat:parseFloat(document.getElementById('maps-lat').value),lng:parseFloat(document.getElementById('maps-lng').value)}}
+  const ev={id:Date.now(),title,date,desc,location,resources,qrCodes:[...qrCodes],created:new Date().toISOString(),fieldsSnapshot:JSON.parse(JSON.stringify(aFields)),mockData:genMock(aFields)};
+  events.push(ev);saveEvents();toast('🎉 "'+title+'" created!','success');showSection('events');
+}
+
+/* ═══ EVENTS ═══ */
+function renderEvents(){
+  const c=document.getElementById('events-list');
+  if(!events.length){c.innerHTML=`<div class="empty-state"><div class="empty-icon">📭</div><h3>No events yet</h3><p>Create your first event to get started!</p></div>`;return}
+  const colors=['#e85d3a','#4a7fa5','#3a8a5a','#f0a050','#9a6ab0'];
+  c.innerHTML=`<div class="events-grid">${events.map((ev,i)=>{
+    const li=ev.location?.type==='online'?'🎥':'📍';
+    const lt=ev.location?.type==='online'?`Zoom · ${ev.location.zoomId}`:(ev.location?.name||'In-person');
+    return `<div class="event-card">
+      <div class="event-color-bar" style="background:${colors[i%colors.length]}"></div>
+      <div class="event-info"><h3>${ev.title}</h3>
+        <div class="event-meta">
+          <span class="event-meta-item">📅 ${ev.date?new Date(ev.date).toLocaleDateString('en-SG',{day:'numeric',month:'short',year:'numeric'}):'No date'}</span>
+          <span class="event-meta-item">${li} ${lt}</span>
+          <span class="event-meta-item">🔗 ${ev.resources.length} resources</span>
+          <span class="event-meta-item">📲 ${ev.qrCodes.length} QR</span>
+        </div>
+      </div>
+      <div class="event-actions">
+        <button class="event-action-btn" onclick="openRename(${i})">✏️ Rename</button>
+        <button class="event-action-btn" onclick="copyEv(${i})">📋 Copy</button>
+        <button class="event-action-btn" onclick="shareEv(${i})">🔗 Share</button>
+        <button class="event-action-btn" onclick="exportExcel(${i})">📊 Excel</button>
+        <button class="event-action-btn danger" onclick="openDelete(${i})">🗑</button>
+      </div>
+    </div>`}).join('')}</div>`;
+}
+function copyEv(i){const c=JSON.parse(JSON.stringify(events[i]));c.id=Date.now();c.title='Copy of '+c.title;c.created=new Date().toISOString();events.push(c);saveEvents();renderEvents();toast('Duplicated!','success')}
+function shareEv(i){const ev=events[i];const t=`📅 ${ev.title}\n🕐 ${ev.date?new Date(ev.date).toLocaleString('en-SG'):'TBD'}${ev.desc?'\n\n'+ev.desc:''}`;if(navigator.share)navigator.share({title:ev.title,text:t});else{navigator.clipboard.writeText(t);toast('Copied!','success')}}
+function openRename(i){renameIdx=i;document.getElementById('rename-input').value=events[i].title;document.getElementById('modal-rename').classList.add('show')}
+function confirmRename(){const v=document.getElementById('rename-input').value.trim();if(!v){toast('Enter a name','error');return}events[renameIdx].title=v;saveEvents();renderEvents();closeModal('modal-rename');toast('Renamed!','success')}
+function openDelete(i){deleteIdx=i;document.getElementById('del-title').textContent=`Delete "${events[i].title}"?`;document.getElementById('del-body').textContent='This cannot be undone.';document.getElementById('del-confirm').onclick=confirmDelete;document.getElementById('modal-del').classList.add('show')}
+function confirmDelete(){events.splice(deleteIdx,1);saveEvents();renderEvents();closeModal('modal-del');toast('Deleted.','success')}
+function closeModal(id){document.getElementById(id).classList.remove('show')}
+
+/* ═══ EXCEL ═══ */
+function exportExcel(i){
+  const ev=events[i],wb=XLSX.utils.book_new();
+  const ws1=XLSX.utils.aoa_to_sheet([['Field','Value'],['Title',ev.title],['Date',ev.date?new Date(ev.date).toLocaleString('en-SG'):''],['Description',ev.desc||''],['Location',ev.location?.type||''],ev.location?.type==='online'?['Zoom Link',ev.location?.zoomLink||'']:['Venue',(ev.location?.name||'')+', '+(ev.location?.address||'')],['Resources',ev.resources.length],['QR Codes',ev.qrCodes.length],['Created',new Date(ev.created).toLocaleString('en-SG')]]);
+  ws1['!cols']=[{wch:22},{wch:60}];XLSX.utils.book_append_sheet(wb,ws1,'Event Details');
+  const ws2=XLSX.utils.aoa_to_sheet([['Label','URL'],...ev.resources.map(r=>[r.label,r.url])]);ws2['!cols']=[{wch:30},{wch:60}];XLSX.utils.book_append_sheet(wb,ws2,'Resources');
+  const ws3=XLSX.utils.aoa_to_sheet([['Label','URL'],...ev.qrCodes.map(q=>[q.label,q.url])]);ws3['!cols']=[{wch:30},{wch:60}];XLSX.utils.book_append_sheet(wb,ws3,'QR Codes');
+  if(ev.mockData){
+    const aRows=[['Field','Value/Distribution']];
+    ev.mockData.forEach(fd=>{aRows.push(['']);aRows.push([`== ${fd.label} ==`,'']);if(fd.distribution)Object.entries(fd.distribution).forEach(([k,v])=>aRows.push([k,v]));else(fd.entries||[]).forEach(e=>aRows.push(['',e]))});
+    const ws4=XLSX.utils.aoa_to_sheet(aRows);ws4['!cols']=[{wch:25},{wch:25}];XLSX.utils.book_append_sheet(wb,ws4,'Analytics');
+  }
+  XLSX.writeFile(wb,ev.title.replace(/[^a-z0-9]/gi,'_')+'_MyMeet.xlsx');
+  toast('📊 Excel exported!','success');
+}
+
+/* ═══ ANALYTICS BUILDER ═══ */
+const PRESETS={
+  university:[{name:'Degree',type:'select',options:["Bachelor's","Master's","PhD","Associate","Other"]},{name:'Year of Study',type:'select',options:["Year 1","Year 2","Year 3","Year 4","Postgrad"]},{name:'Major / Field',type:'text',options:[]},{name:'Age Group',type:'select',options:["18-21","22-25","26-29","30+"]},{name:'Nationality',type:'text',options:[]}],
+  corporate:[{name:'Company Name',type:'text',options:[]},{name:'Job Title',type:'text',options:[]},{name:'Industry',type:'select',options:["Tech","Finance","Healthcare","Retail","Education","Other"]},{name:'Company Size',type:'select',options:["1-10","11-50","51-200","201-500","500+"]},{name:'Email',type:'email',options:[]},{name:'Phone',type:'phone',options:[]}],
+  startup:[{name:'Role',type:'select',options:["Founder","CTO","Engineer","Designer","Product","Marketing","Other"]},{name:'Funding Stage',type:'select',options:["Idea","Pre-seed","Seed","Series A","Series B+","Bootstrapped"]},{name:'Industry Vertical',type:'text',options:[]},{name:'Email',type:'email',options:[]},{name:'LinkedIn',type:'text',options:[]}],
+  networking:[{name:'Name',type:'text',options:[]},{name:'Email',type:'email',options:[]},{name:'Phone',type:'phone',options:[]},{name:'Profession',type:'text',options:[]},{name:'Interest Area',type:'select',options:["Tech","Business","Creative","Science","Social Impact","Other"]}]
+};
+const FI={text:'📝',select:'📋',number:'🔢',email:'📧',phone:'📞'};
+
+function toggleOptionsInput(){const t=document.getElementById('nf-type').value;document.getElementById('nf-options').style.display=t==='select'?'block':'none'}
+function applyPreset(key){aFields=JSON.parse(JSON.stringify(PRESETS[key]));saveFields();renderFieldList();renderCharts();toast('Preset applied!','success')}
+function addField(){
+  const name=document.getElementById('nf-name').value.trim(),type=document.getElementById('nf-type').value;
+  if(!name){toast('Enter a field name','error');return}
+  const opts=type==='select'?document.getElementById('nf-options').value.split(',').map(o=>o.trim()).filter(Boolean):[];
+  if(type==='select'&&!opts.length){toast('Add comma-separated options for dropdown','error');return}
+  aFields.push({name,type,options:opts});saveFields();
+  document.getElementById('nf-name').value='';document.getElementById('nf-options').value='';
+  renderFieldList();renderCharts();toast('Field added!','success');
+}
+function removeField(i){aFields.splice(i,1);saveFields();renderFieldList();renderCharts()}
+function renderFieldList(){
+  document.getElementById('field-count').textContent=aFields.length;
+  const list=document.getElementById('field-list');
+  if(!aFields.length){list.innerHTML='<div class="no-fields">No fields yet — add above or pick a preset</div>';return}
+  list.innerHTML=aFields.map((f,i)=>`<div class="field-item"><span class="fi-icon">${FI[f.type]||'📝'}</span><span class="fi-name">${f.name}</span><span class="fi-type">${f.type}</span><button class="fi-del" onclick="removeField(${i})">×</button></div>`).join('');
+}
+function genMock(fields){
+  return fields.map(f=>{
+    if(f.type==='select'&&f.options.length){const dist={};f.options.forEach(o=>{dist[o]=Math.floor(Math.random()*80)+10});return{label:f.name,type:f.type,distribution:dist}}
+    if(f.type==='number')return{label:f.name,type:f.type,entries:Array.from({length:30},()=>Math.floor(Math.random()*50)+18)}
+    return{label:f.name,type:f.type,entries:[]};
+  });
+}
+function updateEvSel(){
+  const sel=document.getElementById('ev-sel');
+  sel.innerHTML='<option value="">— All / Demo data —</option>'+events.map((ev,i)=>`<option value="${i}">${ev.title}</option>`).join('');
+}
+function renderCharts(){
+  const right=document.getElementById('analytics-right');
+  const placeholder=document.getElementById('analytics-placeholder');
+  Object.values(chartInstances).forEach(c=>{try{c.destroy()}catch(e){}});
+  chartInstances={};
+  // Remove old chart cards
+  right.querySelectorAll('.stats-row,.chart-card,.text-field-card').forEach(el=>el.remove());
+
+  if(!aFields.length){if(placeholder)placeholder.style.display='block';return}
+  if(placeholder)placeholder.style.display='none';
+
+  const evIdx=document.getElementById('ev-sel').value;
+  const data=evIdx!==''&&events[parseInt(evIdx)]?genMock(events[parseInt(evIdx)].fieldsSnapshot?.length?events[parseInt(evIdx)].fieldsSnapshot:aFields):genMock(aFields);
+  const total=100+Math.floor(Math.random()*150),scans=Math.floor(total*.75+Math.random()*total*.2);
+
+  // Stats
+  const srow=document.createElement('div');srow.className='stats-row';
+  srow.innerHTML=`<div class="stat-card"><span class="snum">${total}</span><span class="slbl">Total Attendees</span></div><div class="stat-card"><span class="snum">${scans}</span><span class="slbl">QR Scans</span></div><div class="stat-card"><span class="snum">${((scans/total)*100).toFixed(1)}%</span><span class="slbl">Engagement</span></div>`;
+  right.appendChild(srow);
+
+  const COLORS=['#e85d3a','#4a7fa5','#3a8a5a','#f0a050','#9a6ab0','#60a0c8','#d08030'];
+
+  data.forEach((d,ci)=>{
+    if(d.type==='select'&&d.distribution){
+      const card=document.createElement('div');card.className='chart-card';
+      const labels=Object.keys(d.distribution),vals=Object.values(d.distribution);
+      const isDonut=labels.length<=4;
+      card.innerHTML=`<h3>${FI[d.type]||'📋'} ${d.label}</h3><div class="chart-canvas-wrap"><canvas id="ch-${ci}"></canvas></div>`;
+      right.appendChild(card);
+      const ctx=document.getElementById('ch-'+ci);
+      chartInstances['ch-'+ci]=new Chart(ctx,{
+        type:isDonut?'doughnut':'bar',
+        data:{labels,datasets:[{data:vals,backgroundColor:COLORS.map(c=>c+'cc'),borderColor:COLORS,borderWidth:2,borderRadius:isDonut?0:8}]},
+        options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{family:"'Instrument Sans',sans-serif",size:12},padding:14}}},scales:isDonut?{}:{y:{beginAtZero:true,grid:{color:'#f0ece5'},ticks:{font:{family:"'Instrument Sans',sans-serif"}}},x:{grid:{display:false},ticks:{font:{family:"'Instrument Sans',sans-serif"}}}}}
+      });
+    } else if(d.type==='number'&&d.entries.length){
+      const avg=(d.entries.reduce((a,b)=>a+b,0)/d.entries.length).toFixed(1);
+      const mn=Math.min(...d.entries),mx=Math.max(...d.entries);
+      const card=document.createElement('div');card.className='chart-card';
+      // Build histogram
+      const buckets={};d.entries.forEach(v=>{const b=Math.floor(v/5)*5;buckets[`${b}-${b+4}`]=(buckets[`${b}-${b+4}`]||0)+1});
+      const hlabels=Object.keys(buckets).sort((a,b)=>parseInt(a)-parseInt(b)),hvals=hlabels.map(k=>buckets[k]);
+      card.innerHTML=`<h3>${FI[d.type]} ${d.label} <span style="font-size:12px;font-weight:400;color:var(--ink-muted)">avg ${avg} · range ${mn}–${mx}</span></h3><div class="chart-canvas-wrap"><canvas id="ch-${ci}"></canvas></div>`;
+      right.appendChild(card);
+      const ctx=document.getElementById('ch-'+ci);
+      chartInstances['ch-'+ci]=new Chart(ctx,{type:'bar',data:{labels:hlabels,datasets:[{data:hvals,backgroundColor:'#4a7fa5cc',borderColor:'#4a7fa5',borderWidth:2,borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:'#f0ece5'},ticks:{font:{family:"'Instrument Sans',sans-serif"}}},x:{grid:{display:false},ticks:{font:{family:"'Instrument Sans',sans-serif"}}}}}});
+    } else {
+      const card=document.createElement('div');card.className='text-field-card';
+      card.innerHTML=`<h3>${FI[d.type]||'📝'} ${d.label} <span style="font-size:11px;font-weight:400;color:var(--ink-muted)">${d.type}</span></h3><p class="text-field-note">Qualitative / open-ended field — responses collected and stored on submission. Export to Excel to review entries.</p>`;
+      right.appendChild(card);
+    }
+  });
+}
+
+/* ═══ HELP CHAT ═══ */
+const ANSWERS={'what is mymeet':'MyMeet is a career fair intelligence platform for creating events, building custom analytics, generating QR codes, and running both virtual and in-person events — all in one place.','create an event':"Click 'Create Event' from the Dashboard. A 4-step wizard guides you: (1) Details + location, (2) Resource links, (3) QR codes, (4) Slides. Hit 'Create Event' at the end!",'zoom':"In Step 1, choose 'Online (Zoom)'. Enter your Meeting ID and optional Passcode, then click 'Generate Zoom Link'. MyMeet builds a shareable zoom.us link you can copy or open directly.",'map':"Choose 'In-Person' in Step 1. Start typing a venue in the search box — suggestions appear in a dropdown. Select one and the embedded Google Map updates live to show that exact location.",'excel':"On 'My Events', click the 'Excel' button. A formatted .xlsx downloads with 4 sheets: Event Details, Resources, QR Codes, and Analytics.",'custom analytic':"In the Analytics section, use the field builder to define what you collect — dropdowns, text, email, phone, number. Charts generate automatically. Use presets for a quick start.",'preset':"Presets are pre-built field sets: 🎓 University (degree, year, major), 🏢 Corporate (job title, company size, email), 🚀 Startup (role, stage, LinkedIn), 🤝 Networking (name, email, interest).",'slides':"In Step 4, upload PDF or PPT slides. They're host-locked — attendees see a blurred preview and must request access. You control sharing.",'qr':"In Step 3, enter a URL and label, hit Generate. Up to 6 QR codes per event — great for check-ins, surveys, and LinkedIn.",'default':'Great question! MyMeet covers event creation, Zoom links, live Google Maps, QR codes, custom analytics, Excel export, and slide management. Anything specific?'};
+function sendChip(btn){document.getElementById('chat-input').value=btn.textContent;sendChat()}
+function sendChat(){const input=document.getElementById('chat-input');const q=input.value.trim();if(!q)return;appendChat(q,'user');input.value='';const k=Object.keys(ANSWERS).find(k=>q.toLowerCase().includes(k));setTimeout(()=>appendChat(ANSWERS[k||'default'],'bot'),400)}
+function appendChat(text,role){const msgs=document.getElementById('chat-messages');const d=document.createElement('div');d.className='chat-msg '+role;d.textContent=text;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight}
+
+/* ═══ TOAST & STORAGE ═══ */
+function toast(msg,type=''){const c=document.getElementById('toasts');const t=document.createElement('div');t.className='toast '+type;t.textContent=msg;c.appendChild(t);setTimeout(()=>t.remove(),3000)}
+function saveEvents(){localStorage.setItem('mm_events',JSON.stringify(events))}
+function saveFields(){localStorage.setItem('mm_fields',JSON.stringify(aFields))}
+
+/* INIT */
+addResource();
+renderFieldList();
+</script>
+</body>
+</html>
